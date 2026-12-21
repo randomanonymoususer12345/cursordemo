@@ -2,24 +2,24 @@ import { LEVELS } from "./levels.js";
 import { createAudio } from "./audio.js";
 import { VIEW_W, VIEW_H, drawWorld } from "./render.js";
 
-const MOVE_SPEED = 268;
-const GROUND_ACCEL = 2400;
-const AIR_ACCEL = 1650;
-const GROUND_FRICTION = 2800;
-const AIR_FRICTION = 820;
-const GRAVITY = 1560;
-const JUMP_VEL = -580;
+const MOVE_SPEED = 312;
+const GROUND_ACCEL = 2720;
+const AIR_ACCEL = 1880;
+const GROUND_FRICTION = 3000;
+const AIR_FRICTION = 900;
+const GRAVITY = 1680;
+const JUMP_VEL = -612;
 const JUMP_CUT = 0.48;
-const FLAP_VEL = -360;
-const FLAP_COOLDOWN = 0.16;
+const FLAP_VEL = -398;
+const FLAP_COOLDOWN = 0.14;
 const MAX_AIR_FLAPS = 1;
-const GLIDE_GRAVITY = 520;
-const GLIDE_MAX_FALL = 188;
-const MAX_FALL = 860;
+const GLIDE_GRAVITY = 560;
+const GLIDE_MAX_FALL = 204;
+const MAX_FALL = 920;
 const COYOTE_TIME = 0.1;
 const JUMP_BUFFER = 0.11;
-const CARD_TIME = 1.35;
-const FAIL_TIME = 0.55;
+const CARD_TIME = 1.05;
+const FAIL_TIME = 0.45;
 const BIRD_W = 30;
 const BIRD_H = 26;
 const CAMERA_SMOOTH = 8.4;
@@ -157,12 +157,27 @@ function playSfx(name) {
   }
 }
 
+function hazardHitbox(h) {
+  const type = h.type || "wig";
+  const padX = type === "dart" ? 6 : 4;
+  const padY = type === "bolt" ? 3 : 4;
+  const shrinkX = type === "bolt" ? 10 : 8;
+  const shrinkY = type === "bolt" ? 4 : 6;
+  return {
+    x: h.x + padX,
+    y: h.y + padY,
+    w: Math.max(8, h.w - shrinkX),
+    h: Math.max(8, h.h - shrinkY),
+  };
+}
+
 function cloneMover(item) {
   const copy = {
     x: item.x,
     y: item.y,
     w: item.w,
     h: item.h,
+    type: item.type || "wig",
     baseX: item.x,
     baseY: item.y,
     dx: 0,
@@ -403,7 +418,7 @@ function syncUi() {
 
 function fitCanvas() {
   if (!canvas || !ctx) return;
-  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const dpr = Math.min(2.5, Math.max(1, (window.devicePixelRatio || 1) * 1.15));
   const cssW = canvas.clientWidth || VIEW_W;
   const cssH = canvas.clientHeight || VIEW_H;
   const bw = Math.max(1, Math.round(cssW * dpr));
@@ -414,6 +429,7 @@ function fitCanvas() {
   }
   ctx.setTransform(bw / VIEW_W, 0, 0, bh / VIEW_H, 0, 0);
   ctx.imageSmoothingEnabled = true;
+  if (typeof ctx.imageSmoothingQuality !== "undefined") ctx.imageSmoothingQuality = "high";
 }
 
 function clamp(v, min, max) {
@@ -535,8 +551,7 @@ function hitHazard() {
   const bird = state.bird;
   const box = { x: bird.x + 4, y: bird.y + 4, w: bird.w - 8, h: bird.h - 6 };
   for (const h of state.hazards) {
-    const hazard = { x: h.x + 4, y: h.y + 4, w: Math.max(8, h.w - 8), h: Math.max(8, h.h - 6) };
-    if (aabb(box, hazard)) return true;
+    if (aabb(box, hazardHitbox(h))) return true;
   }
   return false;
 }

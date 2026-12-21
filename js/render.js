@@ -231,7 +231,7 @@ function drawPlatforms(ctx, state) {
   }
 }
 
-function drawHazard(ctx, h, time) {
+function drawStormWig(ctx, h, time) {
   const x = num(h.x, 0);
   const y = num(h.y, 0);
   const w = Math.max(16, num(h.w, 36));
@@ -293,6 +293,116 @@ function drawHazard(ctx, h, time) {
   ctx.stroke();
 
   ctx.restore();
+}
+
+function drawBoltSprite(ctx, h, time) {
+  const x = num(h.x, 0);
+  const y = num(h.y, 0);
+  const w = Math.max(12, num(h.w, 32));
+  const hgt = Math.max(20, num(h.h, 34));
+  const cx = x + w * 0.5;
+  const cy = y + hgt * 0.5;
+  const flicker = 0.85 + Math.sin(time * 14 + x * 0.03) * 0.15;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, w * 0.9);
+  aura.addColorStop(0, `rgba(255, 236, 120, ${0.55 * flicker})`);
+  aura.addColorStop(0.5, `rgba(255, 196, 60, ${0.22 * flicker})`);
+  aura.addColorStop(1, "rgba(255, 180, 40, 0)");
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(0, 0, w * 0.85, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(30, 40, 70, 0.2)";
+  ctx.beginPath();
+  ctx.ellipse(0, hgt * 0.38, w * 0.35, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const bolt = ctx.createLinearGradient(0, -hgt * 0.45, 0, hgt * 0.45);
+  bolt.addColorStop(0, "#fff9c4");
+  bolt.addColorStop(0.45, `#ffe566`);
+  bolt.addColorStop(1, "#e8a830");
+  ctx.fillStyle = bolt;
+  ctx.globalAlpha = flicker;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.08, -hgt * 0.42);
+  ctx.lineTo(w * 0.22, -hgt * 0.05);
+  ctx.lineTo(-w * 0.04, -hgt * 0.02);
+  ctx.lineTo(w * 0.12, hgt * 0.42);
+  ctx.lineTo(-w * 0.18, hgt * 0.08);
+  ctx.lineTo(0, hgt * 0.12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+function drawDartSprite(ctx, h, time) {
+  const x = num(h.x, 0);
+  const y = num(h.y, 0);
+  const w = Math.max(18, num(h.w, 38));
+  const hgt = Math.max(14, num(h.h, 26));
+  const cx = x + w * 0.5;
+  const cy = y + hgt * 0.55;
+  const vx = num(h.dx, 0);
+  const face = vx < -0.02 ? -1 : vx > 0.02 ? 1 : Math.sin(time * 2 + x) >= 0 ? 1 : -1;
+  const hover = Math.sin(time * 8 + x * 0.02) * 2;
+
+  ctx.save();
+  ctx.translate(cx, cy + hover);
+  ctx.scale(face, 1);
+
+  ctx.fillStyle = "rgba(30, 40, 55, 0.22)";
+  ctx.beginPath();
+  ctx.ellipse(0, hgt * 0.35, w * 0.38, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const body = ctx.createLinearGradient(-w * 0.3, 0, w * 0.3, 0);
+  body.addColorStop(0, "#f4a826");
+  body.addColorStop(0.5, "#ffd04a");
+  body.addColorStop(1, "#e88c20");
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, w * 0.34, hgt * 0.38, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(255, 248, 220, 0.75)";
+  ctx.beginPath();
+  ctx.ellipse(-w * 0.08, -hgt * 0.08, w * 0.14, hgt * 0.2, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  const wingBeat = Math.sin(time * 22) * 0.35;
+  ctx.fillStyle = "rgba(210, 235, 255, 0.72)";
+  ctx.beginPath();
+  ctx.ellipse(-w * 0.12, -hgt * 0.2 - wingBeat * 8, w * 0.22, hgt * 0.12, -0.4, 0, Math.PI * 2);
+  ctx.ellipse(w * 0.08, -hgt * 0.18 + wingBeat * 6, w * 0.2, hgt * 0.1, 0.35, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#2a2438";
+  ctx.beginPath();
+  ctx.arc(w * 0.14, -hgt * 0.02, 2.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#5a4030";
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.32, hgt * 0.12);
+  ctx.lineTo(-w * 0.48, hgt * 0.28);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawHazard(ctx, h, time) {
+  const type = h.type || "wig";
+  if (type === "bolt") drawBoltSprite(ctx, h, time);
+  else if (type === "dart") drawDartSprite(ctx, h, time);
+  else drawStormWig(ctx, h, time);
 }
 
 function drawHazards(ctx, state) {
@@ -627,11 +737,20 @@ function defaultState(state) {
   };
 }
 
+function applyRenderQuality(ctx) {
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.miterLimit = 2;
+  ctx.imageSmoothingEnabled = true;
+  if (typeof ctx.imageSmoothingQuality !== "undefined") ctx.imageSmoothingQuality = "high";
+}
+
 export function drawWorld(ctx, state) {
   if (!ctx) return;
   const s = defaultState(state);
 
   ctx.save();
+  applyRenderQuality(ctx);
   ctx.clearRect(0, 0, VIEW_W, VIEW_H);
   drawSky(ctx, s);
   drawParallax(ctx, s);
