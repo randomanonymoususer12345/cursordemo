@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nimbus Hop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Nunito:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <main class="stage" aria-label="Nimbus Hop">
+      <div class="sky-wash" aria-hidden="true"></div>
+
+      <div class="playfield">
+        <canvas
+          id="game"
+          width="960"
+          height="540"
+          aria-label="Nimbus Hop playfield"
+        ></canvas>
+
+        <header id="hud" class="hud" hidden>
+          <p id="level-name" class="hud-level">Sky Meadow</p>
+          <div class="hud-stats">
+            <p class="hud-seeds">Seeds <span id="seed-count">0</span></p>
+            <p class="hud-flaps">Air flap <span id="flap-count">1</span></p>
+          </div>
+          <button id="mute-btn" type="button">Sound on</button>
+        </header>
+
+        <section id="title-screen" class="overlay overlay-title" aria-labelledby="title-heading">
+          <p class="eyebrow">A sky-island platformer</p>
+          <h1 id="title-heading">Nimbus Hop</h1>
+          <p class="tagline">
+            A small bird hops from cloud to cloud, gathering seeds across the sky islands.
+          </p>
+          <ul class="controls">
+            <li><span>Move</span> Arrow keys or A / D</li>
+            <li><span>Jump</span> Space, W, or Up</li>
+            <li><span>Air flap</span> tap jump once more in the air</li>
+            <li><span>Glide</span> hold jump while falling</li>
+            <li><span>Restart</span> R</li>
+            <li><span>Pause</span> Esc or P</li>
+          </ul>
+          <button id="start-btn" type="button">Start flight</button>
+        </section>
+
+        <aside id="level-card" class="overlay overlay-card" hidden>
+          <h2 id="level-card-title">Sky Meadow</h2>
+          <p id="level-card-sub">Follow the seeds toward the next island.</p>
+        </aside>
+
+        <section id="pause-screen" class="overlay overlay-pause" hidden aria-labelledby="pause-heading">
+          <h2 id="pause-heading">Paused</h2>
+          <p>Press Esc or P to keep flying.</p>
+        </section>
+
+        <section id="complete-screen" class="overlay overlay-complete" hidden aria-labelledby="complete-title">
+          <h2 id="complete-title">Island cleared</h2>
+          <p id="complete-copy">The next cloud is waiting.</p>
+          <button id="next-btn" type="button">Next island</button>
+        </section>
+
+        <section id="ending-screen" class="overlay overlay-ending" hidden aria-labelledby="ending-heading">
+          <h2 id="ending-heading">The sky is home</h2>
+          <p>
+            You hopped every island, gathered the last seeds, and found a quiet nest in the dusk.
+            The clouds will still be there whenever you want another flight.
+          </p>
+          <button id="replay-btn" type="button">Fly again</button>
+        </section>
+
+        <p id="fail-banner" class="fail-banner" hidden>Missed the island</p>
+
+        <p id="hint-bar" class="hint-bar">
+          Move · Jump · One air flap · Hold to glide · R restart
+        </p>
+      </div>
+    </main>
+
+    <script type="module" src="js/game.js"></script>
+  </body>
+</html>
